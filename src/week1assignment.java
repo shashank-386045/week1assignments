@@ -1,40 +1,42 @@
 import java.util.*;
 
-class TokenBucket{
-    long tokens;
-    long last;
-    long max;
-    long rate;
-
-    TokenBucket(long max,long rate){
-        this.max=max;
-        this.rate=rate;
-        this.tokens=max;
-        this.last=System.currentTimeMillis();
-    }
-
-    synchronized boolean allow(){
-        long now=System.currentTimeMillis();
-        long add=(now-last)/1000*rate;
-        tokens=Math.min(max,tokens+add);
-        last=now;
-        if(tokens>0){
-            tokens--;
-            return true;
-        }
-        return false;
-    }
+class Slot{
+    String plate;
+    long entry;
 }
 
 public class week1assignment{
-    static Map<String,TokenBucket> map=new HashMap<>();
+    static Slot[] table=new Slot[500];
 
-    static boolean check(String id){
-        map.putIfAbsent(id,new TokenBucket(1000,1));
-        return map.get(id).allow();
+    static int hash(String s){
+        return Math.abs(s.hashCode())%table.length;
+    }
+
+    static int park(String plate){
+        int i=hash(plate);
+        int start=i;
+        while(table[i]!=null){
+            i=(i+1)%table.length;
+            if(i==start) return -1;
+        }
+        table[i]=new Slot();
+        table[i].plate=plate;
+        table[i].entry=System.currentTimeMillis();
+        return i;
+    }
+
+    static void exit(String plate){
+        for(int i=0;i<table.length;i++){
+            if(table[i]!=null&&table[i].plate.equals(plate)){
+                table[i]=null;
+                return;
+            }
+        }
     }
 
     public static void main(String[] args){
-        for(int i=0;i<5;i++) System.out.println(check("abc123"));
+        System.out.println(park("ABC123"));
+        System.out.println(park("XYZ999"));
+        exit("ABC123");
     }
 }
