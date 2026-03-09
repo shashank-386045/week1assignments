@@ -1,31 +1,39 @@
 import java.util.*;
 
-class Transaction{
-    int id;
-    int amount;
-    Transaction(int id,int amount){
-        this.id=id;
-        this.amount=amount;
+class LRU<K,V> extends LinkedHashMap<K,V>{
+    int cap;
+    LRU(int cap){
+        super(cap,0.75f,true);
+        this.cap=cap;
+    }
+    protected boolean removeEldestEntry(Map.Entry<K,V> e){
+        return size()>cap;
     }
 }
 
 public class week1assignment{
-    static List<int[]> twoSum(List<Transaction> list,int target){
-        Map<Integer,Transaction> map=new HashMap<>();
-        List<int[]> res=new ArrayList<>();
-        for(Transaction t:list){
-            int comp=target-t.amount;
-            if(map.containsKey(comp)) res.add(new int[]{map.get(comp).id,t.id});
-            map.put(t.amount,t);
+    static LRU<String,String> L1=new LRU<>(10000);
+    static Map<String,String> L2=new HashMap<>();
+    static Map<String,String> DB=new HashMap<>();
+
+    static String getVideo(String id){
+        if(L1.containsKey(id)) return L1.get(id);
+        if(L2.containsKey(id)){
+            String v=L2.get(id);
+            L1.put(id,v);
+            return v;
         }
-        return res;
+        if(DB.containsKey(id)){
+            String v=DB.get(id);
+            L2.put(id,v);
+            return v;
+        }
+        return null;
     }
 
     public static void main(String[] args){
-        List<Transaction> list=new ArrayList<>();
-        list.add(new Transaction(1,500));
-        list.add(new Transaction(2,300));
-        list.add(new Transaction(3,200));
-        System.out.println(twoSum(list,500).size());
+        DB.put("v1","video data");
+        System.out.println(getVideo("v1"));
+        System.out.println(getVideo("v1"));
     }
 }
