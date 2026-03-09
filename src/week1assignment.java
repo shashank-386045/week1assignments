@@ -1,42 +1,31 @@
 import java.util.*;
 
-class Slot{
-    String plate;
-    long entry;
+class Transaction{
+    int id;
+    int amount;
+    Transaction(int id,int amount){
+        this.id=id;
+        this.amount=amount;
+    }
 }
 
 public class week1assignment{
-    static Slot[] table=new Slot[500];
-
-    static int hash(String s){
-        return Math.abs(s.hashCode())%table.length;
-    }
-
-    static int park(String plate){
-        int i=hash(plate);
-        int start=i;
-        while(table[i]!=null){
-            i=(i+1)%table.length;
-            if(i==start) return -1;
+    static List<int[]> twoSum(List<Transaction> list,int target){
+        Map<Integer,Transaction> map=new HashMap<>();
+        List<int[]> res=new ArrayList<>();
+        for(Transaction t:list){
+            int comp=target-t.amount;
+            if(map.containsKey(comp)) res.add(new int[]{map.get(comp).id,t.id});
+            map.put(t.amount,t);
         }
-        table[i]=new Slot();
-        table[i].plate=plate;
-        table[i].entry=System.currentTimeMillis();
-        return i;
-    }
-
-    static void exit(String plate){
-        for(int i=0;i<table.length;i++){
-            if(table[i]!=null&&table[i].plate.equals(plate)){
-                table[i]=null;
-                return;
-            }
-        }
+        return res;
     }
 
     public static void main(String[] args){
-        System.out.println(park("ABC123"));
-        System.out.println(park("XYZ999"));
-        exit("ABC123");
+        List<Transaction> list=new ArrayList<>();
+        list.add(new Transaction(1,500));
+        list.add(new Transaction(2,300));
+        list.add(new Transaction(3,200));
+        System.out.println(twoSum(list,500).size());
     }
 }
